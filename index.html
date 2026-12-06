@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flashcard Quiz App</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-badge" aria-hidden="true">Q&amp;A</span>
+        <div>
+          <h1>Flashcard Quiz</h1>
+          <p class="subtitle">Study smarter, one card at a time</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="addCardBtn" class="btn btn-primary" type="button">
+          + Add Flashcard
+        </button>
+      </div>
+    </header>
+
+    <main class="study-stage">
+      <!-- Progress & Card Actions -->
+      <section id="studyContent" class="study-content">
+        <div class="stage-meta">
+          <span id="cardCounter" class="card-counter" aria-live="polite">Card 1 of 1</span>
+          <div class="card-manage-actions">
+            <button id="editCardBtn" class="btn btn-ghost btn-sm" type="button" title="Edit current flashcard">
+              Edit
+            </button>
+            <button id="deleteCardBtn" class="btn btn-ghost-danger btn-sm" type="button" title="Delete current flashcard">
+              Delete
+            </button>
+          </div>
+        </div>
+
+        <div class="progress-track" aria-hidden="true">
+          <div id="progressFill" class="progress-fill"></div>
+        </div>
+
+        <!-- Flashcard with 3D Flip -->
+        <div class="card-scene">
+          <div id="flashcard" class="flashcard" tabindex="0" role="region" aria-label="Study flashcard">
+            <div class="card-face card-front">
+              <div class="face-header">
+                <span class="face-label">Question</span>
+                <span id="frontTopic" class="topic-pill"></span>
+              </div>
+              <div class="face-body">
+                <p id="questionText" class="card-text"></p>
+              </div>
+              <div class="face-footer">
+                <span class="hint-text">Click "Show Answer" or press Space to flip</span>
+              </div>
+            </div>
+
+            <div class="card-face card-back">
+              <div class="face-header">
+                <span class="face-label face-label-answer">Answer</span>
+                <span id="backTopic" class="topic-pill"></span>
+              </div>
+              <div class="face-body">
+                <p id="answerText" class="card-text"></p>
+              </div>
+              <div class="face-footer">
+                <span class="hint-text">Click "Show Question" or press Space to flip back</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Primary Flip & Navigation Controls -->
+        <div class="controls-bar">
+          <button id="prevBtn" class="btn btn-secondary" type="button">
+            &larr; Previous
+          </button>
+
+          <button id="toggleAnswerBtn" class="btn btn-accent" type="button" aria-pressed="false">
+            Show Answer
+          </button>
+
+          <button id="nextBtn" class="btn btn-secondary" type="button">
+            Next &rarr;
+          </button>
+        </div>
+
+        <p class="keyboard-hints">
+          Shortcuts: <kbd>&larr;</kbd> Previous &middot; <kbd>Space</kbd> Flip &middot; <kbd>&rarr;</kbd> Next
+        </p>
+      </section>
+
+      <!-- Empty State -->
+      <section id="emptyState" class="empty-state hidden" aria-live="polite">
+        <div class="empty-card">
+          <div class="empty-icon" aria-hidden="true">&#128218;</div>
+          <h2>No flashcards yet</h2>
+          <p>Add your own study questions and answers, or restore the sample deck to get started.</p>
+          <div class="empty-actions">
+            <button id="emptyAddBtn" class="btn btn-primary" type="button">+ Add Flashcard</button>
+            <button id="restoreDefaultsBtn" class="btn btn-secondary" type="button">Load Sample Cards</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Add / Edit Flashcard Modal -->
+  <div id="cardModalBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="modalTitle">Add Flashcard</h2>
+        <button id="closeModalBtn" class="icon-close" type="button" aria-label="Close modal">&times;</button>
+      </div>
+
+      <form id="cardForm" novalidate>
+        <div class="form-group">
+          <label for="topicInput">Topic <span class="optional">(optional)</span></label>
+          <input
+            id="topicInput"
+            type="text"
+            maxlength="40"
+            placeholder="e.g., JavaScript, Biology, History"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="questionInput">Question <span class="required">*</span></label>
+          <textarea
+            id="questionInput"
+            rows="3"
+            maxlength="400"
+            placeholder="Enter the question for the front of the card..."
+            required
+          ></textarea>
+          <span id="questionError" class="field-error" role="alert"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="answerInput">Answer <span class="required">*</span></label>
+          <textarea
+            id="answerInput"
+            rows="4"
+            maxlength="600"
+            placeholder="Enter the answer for the back of the card..."
+            required
+          ></textarea>
+          <span id="answerError" class="field-error" role="alert"></span>
+        </div>
+
+        <div class="modal-actions">
+          <button id="cancelModalBtn" class="btn btn-secondary" type="button">Cancel</button>
+          <button id="saveCardBtn" class="btn btn-primary" type="submit">Save Flashcard</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div id="deleteModalBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h2 id="deleteModalTitle">Delete Flashcard?</h2>
+        <button id="closeDeleteModalBtn" class="icon-close" type="button" aria-label="Close dialog">&times;</button>
+      </div>
+      <p class="confirm-message">Are you sure you want to remove this flashcard? This action cannot be undone.</p>
+      <div class="modal-actions">
+        <button id="cancelDeleteBtn" class="btn btn-secondary" type="button">Cancel</button>
+        <button id="confirmDeleteBtn" class="btn btn-danger" type="button">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
